@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Componenta\Detector;
 
-use Componenta\Detector\Exception\InvalidMimeTypeException;
+use Componenta\Mime\MimeType;
+use Componenta\Mime\Exception\InvalidMimeTypeException;
 
 final class MimeMap implements MimeMapInterface
 {

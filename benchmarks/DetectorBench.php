@@ -6,7 +6,7 @@ namespace Componenta\Detector\Benchmarks;
 
 use Componenta\Detector\FinfoDetector;
 use Componenta\Detector\MimeMap;
-use Componenta\Detector\MimeType;
+use Componenta\Mime\MimeType;
 use Componenta\Detector\Ext;
 use GuzzleHttp\Psr7\Utils;
 use PhpBench\Attributes as Bench;

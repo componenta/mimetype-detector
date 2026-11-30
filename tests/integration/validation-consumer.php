@@ -3,8 +3,10 @@
 declare(strict_types=1);
 
 use Componenta\Detector\FinfoDetector;
-use Componenta\Validation\Context;
-use Componenta\Validation\Error\ErrorMessageCollectorInterface;
+use Componenta\Validation\Field\FieldPath;
+use Componenta\Validation\Field\FieldValue;
+use Componenta\Validation\RuleContext;
+use Componenta\Validation\Rule\RuleFailure;
 use Componenta\Validation\Rule\MimeType;
 use GuzzleHttp\Psr7\UploadedFile;
 use GuzzleHttp\Psr7\Utils;
@@ -24,10 +26,10 @@ try {
     $imageRule = new MimeType($detector, ['image/png']);
 
     if (!$textRule($upload)
-        || $textRule->validate($upload, Context::currentPath('attachment')) !== true
+        || $textRule->validate(FieldValue::present(FieldPath::fromString('attachment'), $upload), new RuleContext()) !== true
         || $stream->tell() !== 3
         || $imageRule($upload)
-        || !$imageRule->validate($upload, Context::currentPath('attachment')) instanceof ErrorMessageCollectorInterface
+        || !$imageRule->validate(FieldValue::present(FieldPath::fromString('attachment'), $upload), new RuleContext()) instanceof RuleFailure
         || $stream->tell() !== 3) {
         throw new RuntimeException('Validation must inspect actual uploaded bytes, reject spoofed client metadata and preserve the stream position.');
     }

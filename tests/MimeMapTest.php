@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Componenta\Detector\Tests;
 
-use Componenta\Detector\{Ext, MimeMap, MimeType};
+use Componenta\Detector\{Ext, MimeMap};
+use Componenta\Mime\MimeType;
 use PHPUnit\Framework\Assert;
 
 test('default mappings are valid and reciprocal', function (): void {

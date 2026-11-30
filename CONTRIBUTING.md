@@ -8,4 +8,4 @@ Version 3.0.0 uses the `^3.0` dependency constraint; the published 2.0.0 release
 
 Release order: publish File Reader 1.0.0 and Stream Reader 1.0.0 before publishing Detector 3.0.0. The CI pins for unpublished readers and the Validation compatibility branch are temporary and must be replaced by normal stable dependency resolution when their releases are available.
 
-The extension-only catalog remains in this repository; its generator requires Composer autoload. The MIME enum catalog is maintained in componenta/mime-type. Publish that package before Detector 3.1.0. CI temporarily selects unreleased dependencies from source.
+The extension-only catalog remains in this repository; its generator requires Composer autoload. The MIME enum catalog is maintained in componenta/mime-type. Publish that package before Detector 3.0.0. CI temporarily selects unreleased dependencies from source.

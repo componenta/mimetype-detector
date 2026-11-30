@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Componenta\Detector;
 
+use Componenta\Mime\MimeType;
 use Componenta\Detector\Exception\DetectorExceptionInterface;
 use Componenta\Detector\Exception\StreamExceptionInterface;
 use Componenta\Detector\Exception\StreamPositionRestoreExceptionInterface;

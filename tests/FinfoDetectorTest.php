@@ -596,3 +596,10 @@ test('a standalone extension resolver needs only the preferred-extension contrac
         unlink($path);
     }
 });
+
+test('detection returns the standalone MIME value type', function (): void {
+    $detector = new FinfoDetector();
+    $result = $detector->detectMimeType('plain text');
+    Assert::assertInstanceOf(\Componenta\Mime\MimeType::class, $result);
+    Assert::assertTrue($result->equals('text/plain'));
+});

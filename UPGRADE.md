@@ -1,21 +1,15 @@
-# Upgrading from 3.0 to 3.1
-
-The immutable MIME type values, parameters and MIME enums have moved to `componenta/mime-type:^1.0`. Existing public class names, signatures and value semantics are unchanged. Composer installs the new dependency transitively. Old detector versions below 3.1 cannot coexist with the new package because they own the same classes. Update the detector and its lockfile together. MIME-to-extension mapping and `Ext` remain in this package. Consumers should not reference the internal parser directly; use `MimeType::tryNormalize()` instead.
-
-Publish MIME Type 1.0.0 before publishing Detector 3.1.0.
-
----
-
 # Upgrading from 2.x to 3.0.0
 
 Version 3.0.0 reorganizes exception and factory namespaces, separates detection failures from source I/O failures and introduces an immutable MIME parameter collection. The original 2.0.0 release remains unchanged. Update the Composer constraint to `^3.0` when migrating your code.
+
+MIME values are now owned by `componenta/mime-type:^1.0`. Import `Componenta\Mime\MimeType`, `Componenta\Mime\MimeParameters`, `Componenta\Mime\MimeTypes\*` and `Componenta\Mime\Exception\InvalidMimeTypeException` instead of the old detector equivalents. There are no class aliases. Both detection contracts return the new MIME value type. `Ext` and MIME-to-extension mapping remain in the detector. Publish MIME Type 1.0.0 before Detector 3.0.0.
 
 | 2.x | 3.x |
 | --- | --- |
 | `Componenta\Detector\DetectorException` | `Componenta\Detector\Exception\DetectorException` |
 | `FileNotFoundException` | `Exception\FileUnavailableException` (missing or inaccessible path) |
 | `FileNotReadableException` | `Exception\InvalidFileException` (invalid path/type) or `Exception\FileReadException` (I/O failure) |
-| `InvalidMimeTypeException` | `Exception\InvalidMimeTypeException` |
+| `InvalidMimeTypeException` | `Componenta\Mime\Exception\InvalidMimeTypeException` |
 | `StreamPositionRestoreException` | `Exception\StreamPositionRestoreException` |
 | `FinfoDetectorFactory` | `Factory\FinfoDetectorFactory` |
 

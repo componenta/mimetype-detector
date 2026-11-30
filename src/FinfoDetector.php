@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Componenta\Detector;
 
+use Componenta\Mime\MimeType;
 use Componenta\Detector\Exception\DetectorConfigurationException;
 use Componenta\Detector\Exception\DetectorException;
 use Componenta\Detector\Exception\DetectorExceptionInterface;

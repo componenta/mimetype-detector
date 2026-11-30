@@ -7,10 +7,10 @@ Detect MIME types and preferred extensions from content using a configurable ext
 ## Installation
 
 ```sh
-composer require componenta/mimetype-detector:^3.1
+composer require componenta/mimetype-detector:^3.0
 ```
 
-Documentation for version 3.1. Requires PHP 8.4+, ext-fileinfo, PSR-7 2.x, Componenta Config 4.x, [Componenta File Reader 1.x](https://github.com/componenta/file-reader) and [Componenta Stream Reader 1.x](https://github.com/componenta/stream-reader). A DI container is not required for standalone use. [Upgrade guide](UPGRADE.md).
+Documentation for version 3.0. Requires PHP 8.4+, ext-fileinfo, PSR-7 2.x, Componenta Config 4.x, [Componenta File Reader 1.x](https://github.com/componenta/file-reader) and [Componenta Stream Reader 1.x](https://github.com/componenta/stream-reader). A DI container is not required for standalone use. [Upgrade guide](UPGRADE.md).
 
 ## Quick start
 
@@ -129,7 +129,7 @@ Empty content yields `null`. Fileinfo may return `application/octet-stream` for 
 
 ## MIME type value objects
 
-`MimeType`, `MimeParameters`, their parser and the MIME type enumerations are now provided by [componenta/mime-type](https://github.com/componenta/mime-type). Their public namespaces and behavior are unchanged. The detector installs the package as a dependency.
+`MimeType`, `MimeParameters`, their parser and the MIME type enumerations are now provided by [componenta/mime-type](https://github.com/componenta/mime-type). They use the independent `Componenta\Mime` namespace. The detector returns `Componenta\Mime\MimeType`; the value semantics are unchanged.
 
 ## [`Ext`](src/Ext.php)
 
@@ -401,7 +401,7 @@ Statically returns the default associations.
 
 ## Exceptions
 
-Library exceptions live in `Componenta\Detector\Exception`. The categories are independent.
+Detector exceptions live in `Componenta\Detector\Exception`. `InvalidMimeTypeException` belongs to `Componenta\Mime\Exception`. The categories are independent.
 
 | Contract | Purpose |
 | --- | --- |

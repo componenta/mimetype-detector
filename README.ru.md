@@ -7,10 +7,10 @@
 ## Установка
 
 ```sh
-composer require componenta/mimetype-detector:^3.1
+composer require componenta/mimetype-detector:^3.0
 ```
 
-Документация для версии 3.1. Требуются PHP 8.4+, ext-fileinfo, PSR-7 2.x, Componenta Config 4.x, [Componenta File Reader 1.x](https://github.com/componenta/file-reader) и [Componenta Stream Reader 1.x](https://github.com/componenta/stream-reader). Контейнер зависимостей для обычного использования не нужен. [Руководство по миграции](UPGRADE.md).
+Документация для версии 3.0. Требуются PHP 8.4+, ext-fileinfo, PSR-7 2.x, Componenta Config 4.x, [Componenta File Reader 1.x](https://github.com/componenta/file-reader) и [Componenta Stream Reader 1.x](https://github.com/componenta/stream-reader). Контейнер зависимостей для обычного использования не нужен. [Руководство по миграции](UPGRADE.md).
 
 ## Быстрый старт
 
@@ -129,7 +129,7 @@ echo $extension?->value;  // txt
 
 ## Объекты MIME-типов
 
-`MimeType`, `MimeParameters`, их парсер и перечисления MIME-типов вынесены в [componenta/mime-type](https://github.com/componenta/mime-type). Пространства имен и публичное поведение сохранены. Детектор устанавливает пакет как зависимость.
+`MimeType`, `MimeParameters`, их парсер и перечисления MIME-типов вынесены в [componenta/mime-type](https://github.com/componenta/mime-type). Они используют собственное пространство имен `Componenta\Mime`. Детектор возвращает `Componenta\Mime\MimeType`; семантика значений сохранена.
 
 ## [`Ext`](src/Ext.php)
 

@@ -30,7 +30,7 @@ $write = static function (string $path, string $content) use ($root, $check, &$f
 };
 
 foreach ($types as $mime => $record) {
-    if (!is_string($mime) || \Componenta\Detector\MimeType::tryNormalize($mime) !== $mime) {
+    if (!is_string($mime) || \Componenta\Mime\MimeType::tryNormalize($mime) !== $mime) {
         throw new RuntimeException('Invalid canonical MIME type: ' . $mime);
     }
     if (!is_array($record) || $record === [] || array_diff(array_keys($record), ['extensions', 'extensionAliasOf']) !== []) {
