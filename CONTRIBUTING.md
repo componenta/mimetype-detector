@@ -11,3 +11,7 @@ Release order: publish File Reader 1.0.0 and Stream Reader 1.0.0 before publishi
 The extension-only catalog remains in this repository; its generator requires Composer autoload. The MIME enum catalog is maintained in componenta/mime-type. Publish that package before Detector 3.0.0. CI temporarily selects unreleased dependencies from source.
 
 The Validation consumer probe uses the current 4.0 development branch and the same temporary source revisions as its own CI. The DI 6 probe runs separately using the real Composer constraints; it must not disguise a Validation 4.x candidate as a 3.x release. If the DI candidate still requires Validation ^3.1, dependency alignment is a release blocker, not a reason to weaken the probe.
+
+## Mutation verification
+
+The generated `DefaultMimeMap::MAPPINGS` constant is data, not executable lines. PCOV marks its array items uncovered even when the runtime contract verifies their exact values. `composer catalog-check` verifies the complete generated source, and `CatalogValueContractTest` independently compares every forward and reverse association (including order) with the JSON source. `composer catalog-mutation-check` loads representative altered PHP catalogs in fresh processes and requires an actual failed assertion, without modifying the checkout. The CI mutation threshold of 90% covers all production classes except this single generated data class. Do not interpret that scoped score as the raw full-source Pest score or exclude additional production classes merely to increase the metric.

@@ -36,10 +36,15 @@ jobs:
       - run: composer install --no-interaction --prefer-dist
       - run: composer check
       - run: vendor/bin/pest --coverage --min=90
-      - name: Measure full-source mutation score
+      - name: Verify representative generated catalog mutations
+        if: matrix.php == '8.5'
+        run: composer catalog-mutation-check
+      # Constant array entries are not executable PCOV lines. The whole
+      # catalog is checked against JSON by catalog-check and the runtime test.
+      - name: Measure executable-code mutation score (catalog data checked separately)
         if: matrix.php == '8.5'
         timeout-minutes: 20
-        run: vendor/bin/pest --mutate --everything --parallel --processes=2 --min=0
+        run: vendor/bin/pest --mutate --everything --ignore='Componenta\Detector\Internal\DefaultMimeMap' --parallel --processes=2 --min=90
       - run: composer bench
       - run: composer audit --no-dev
       - name: Verify the current Validation consumer

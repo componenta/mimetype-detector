@@ -39,7 +39,8 @@
             "@analyse"
         ],
         "catalog-generate": "@php scripts/generate-catalog.php",
-        "catalog-check": "@php scripts/generate-catalog.php --check"
+        "catalog-check": "@php scripts/generate-catalog.php --check",
+        "catalog-mutation-check": "@php scripts/check-catalog-mutants.php"
     },
     "config": {
         "sort-packages": true,
