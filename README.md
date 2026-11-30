@@ -44,7 +44,7 @@ Creates a detector.
 | `$mimeMap` | Preferred-extension resolver. `null` uses the default `MimeMap`. |
 | `$maxBytes` | Positive maximum number of bytes inspected for any source. |
 
-**Exceptions:** `DetectorConfigurationException` if the limit is invalid or Fileinfo cannot initialize.
+**Exceptions:** `DetectorConfigurationException` if the limit is invalid, Fileinfo or its required diagnostic handling is unavailable, or Fileinfo cannot initialize.
 
 
 #### `detectMimeType()`

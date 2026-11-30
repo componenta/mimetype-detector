@@ -27,6 +27,13 @@ final readonly class FinfoDetector implements DetectorInterface
             throw new DetectorConfigurationException('The detection byte limit must be positive.');
         }
 
+        // Availability is fixed for the process. Do not install an error
+        // handler that we cannot restore, even if Fileinfo initializes.
+        if (!class_exists(finfo::class, false) || !function_exists('set_error_handler')
+            || !function_exists('restore_error_handler')) {
+            throw new DetectorConfigurationException('Native MIME detection or its diagnostic handling is unavailable.');
+        }
+
         set_error_handler(self::throwNativeWarning(...), E_WARNING | E_NOTICE);
         try {
             $this->finfo = new finfo(FILEINFO_MIME_TYPE);
@@ -43,7 +50,7 @@ final readonly class FinfoDetector implements DetectorInterface
      * @throws DetectorException
      * @throws StreamExceptionInterface When the source is a stream.
      */
-    public function detectMimeType(string|StreamInterface $content): ?MimeType
+    public function detectMimeType(#[\SensitiveParameter] string|StreamInterface $content): ?MimeType
     {
         return $this->detectBuffer(
             $content instanceof StreamInterface ? StreamReader::readPrefix($content, $this->maxBytes) : substr($content, 0, $this->maxBytes),
@@ -60,7 +67,7 @@ final readonly class FinfoDetector implements DetectorInterface
     }
 
     /** @inheritDoc */
-    public function detectExtension(string|StreamInterface $content): ?Ext
+    public function detectExtension(#[\SensitiveParameter] string|StreamInterface $content): ?Ext
     {
         return $this->resolveExtension($this->detectMimeType($content));
     }
@@ -72,7 +79,7 @@ final readonly class FinfoDetector implements DetectorInterface
     }
 
     /** @throws DetectorException */
-    private function detectBuffer(string $buffer): ?MimeType
+    private function detectBuffer(#[\SensitiveParameter] string $buffer): ?MimeType
     {
         if ($buffer === '') {
             return null;
