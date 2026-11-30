@@ -11,14 +11,7 @@ test('catalog generation rejects invalid records without changing generated sour
     $tmp = sys_get_temp_dir() . '/mime-catalog-' . bin2hex(random_bytes(8));
     $paths = [
         'scripts/generate-catalog.php',
-        'src/Exception/InvalidMimeTypeException.php',
-        'src/Internal/MediaTypeParser.php',
-        'src/Ext.php',
         'src/Internal/DefaultMimeMap.php',
-        ...array_map(
-            static fn (string $enum): string => 'src/MimeTypes/' . $enum . '.php',
-            ['Application', 'Audio', 'Font', 'Image', 'Message', 'Model', 'Multipart', 'Text', 'Video'],
-        ),
     ];
 
     $run = static function (string $directory, bool $check = false): array {
@@ -45,6 +38,8 @@ test('catalog generation rejects invalid records without changing generated sour
             }
             Assert::assertTrue(copy($root . '/' . $path, $tmp . '/' . $path));
         }
+        mkdir($tmp . '/vendor', 0700, true);
+        file_put_contents($tmp . '/vendor/autoload.php', '<?php require ' . var_export($root . '/vendor/autoload.php', true) . ';');
         mkdir($tmp . '/resources', 0700, true);
         $catalog = json_decode(file_get_contents($root . '/resources/mime-catalog.json'), true, flags: JSON_THROW_ON_ERROR);
         $writeCatalog = static function (array $data) use ($tmp): void {
@@ -53,7 +48,7 @@ test('catalog generation rejects invalid records without changing generated sour
         $writeCatalog($catalog);
         Assert::assertSame([0, ''], $run($tmp, check: true));
 
-        $generated = array_values(array_filter($paths, static fn (string $p): bool => str_starts_with($p, 'src/MimeTypes/') || $p === 'src/Internal/DefaultMimeMap.php'));
+        $generated = array_values(array_filter($paths, static fn (string $p): bool => $p === 'src/Internal/DefaultMimeMap.php'));
         $hashes = static fn (): array => array_map(static fn (string $p): string => hash_file('sha256', $tmp . '/' . $p), $generated);
         $before = $hashes();
 
@@ -62,8 +57,8 @@ test('catalog generation rejects invalid records without changing generated sour
             'unknown property' => ['text/x-invalid' => ['extension' => ['bad']]],
             'null extension list' => ['text/x-invalid' => ['extensions' => null]],
             'invalid extension' => ['text/x-invalid' => ['extensions' => [[]]]],
-            'late duplicate enum member' => ['video/x-invalid' => ['enums' => ['Video' => [['name' => 'Mp4', 'order' => 10000]]]]],
-            'wrong enum category' => ['text/x-invalid' => ['enums' => ['Image' => [['name' => 'Invalid', 'order' => 10000]]]]],
+            'duplicate extension' => ['video/x-invalid' => ['extensions' => ['bad', 'bad']]],
+            'unknown alias target' => ['text/x-invalid' => ['extensionAliasOf' => 'text/x-unregistered']],
         ];
         foreach ($invalidCases as $label => $entries) {
             $modified = $catalog;

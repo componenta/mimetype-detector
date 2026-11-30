@@ -102,7 +102,7 @@ final class MimeMap implements MimeMapInterface
         if (isset($this->mimeToExt[$mimeType])) {
             return $this->mimeToExt[$mimeType];
         }
-        $key = Internal\MediaTypeParser::tryNormalize($mimeType);
+        $key = MimeType::tryNormalize($mimeType);
         return $key === null ? [] : ($this->mimeToExt[$key] ?? []);
     }
 
@@ -134,7 +134,7 @@ final class MimeMap implements MimeMapInterface
 
     public function hasMimeType(string $mimeType): bool
     {
-        $key = Internal\MediaTypeParser::tryNormalize($mimeType);
+        $key = MimeType::tryNormalize($mimeType);
         return $key !== null && array_key_exists($key, $this->mimeToExt);
     }
 

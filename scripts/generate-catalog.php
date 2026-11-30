@@ -3,9 +3,7 @@
 declare(strict_types=1);
 
 $root = dirname(__DIR__);
-require_once $root . '/src/Exception/InvalidMimeTypeException.php';
-require_once $root . '/src/Internal/MediaTypeParser.php';
-require_once $root . '/src/Ext.php';
+require_once $root . '/vendor/autoload.php';
 $catalog = json_decode(file_get_contents($root . '/resources/mime-catalog.json'), true, flags: JSON_THROW_ON_ERROR);
 if (!is_array($catalog) || !isset($catalog['types']) || !is_array($catalog['types']) || $catalog['types'] === []) {
     throw new RuntimeException('Expected a nonempty MIME catalog.');
@@ -13,7 +11,6 @@ if (!is_array($catalog) || !isset($catalog['types']) || !is_array($catalog['type
 $types = $catalog['types'];
 $check = in_array('--check', $argv, true);
 $failed = false;
-$enums = [];
 $map = [];
 $generated = [];
 
@@ -33,10 +30,10 @@ $write = static function (string $path, string $content) use ($root, $check, &$f
 };
 
 foreach ($types as $mime => $record) {
-    if (!is_string($mime) || \Componenta\Detector\Internal\MediaTypeParser::tryNormalize($mime) !== $mime) {
+    if (!is_string($mime) || \Componenta\Detector\MimeType::tryNormalize($mime) !== $mime) {
         throw new RuntimeException('Invalid canonical MIME type: ' . $mime);
     }
-    if (!is_array($record) || $record === [] || array_diff(array_keys($record), ['extensions', 'extensionAliasOf', 'enums']) !== []) {
+    if (!is_array($record) || $record === [] || array_diff(array_keys($record), ['extensions', 'extensionAliasOf']) !== []) {
         throw new RuntimeException("Invalid record for $mime");
     }
     if (array_key_exists('extensions', $record) && !is_array($record['extensions'])) {
@@ -44,9 +41,6 @@ foreach ($types as $mime => $record) {
     }
     if (array_key_exists('extensionAliasOf', $record) && !is_string($record['extensionAliasOf'])) {
         throw new RuntimeException("Invalid extension alias for $mime");
-    }
-    if (array_key_exists('enums', $record) && (!is_array($record['enums']) || $record['enums'] === [])) {
-        throw new RuntimeException("Invalid enum definitions for $mime");
     }
     if (isset($record['extensions']) && isset($record['extensionAliasOf'])) {
         throw new RuntimeException("Conflicting extension definitions for $mime");
@@ -73,32 +67,6 @@ foreach ($types as $mime => $record) {
         $map[$mime] = $extensions;
     }
 
-    foreach ($record['enums'] ?? [] as $enum => $cases) {
-        if (!in_array($enum, ['Application', 'Audio', 'Font', 'Image', 'Message', 'Model', 'Multipart', 'Text', 'Video'], true)) {
-            throw new RuntimeException("Unknown enum $enum");
-        }
-        if (!is_array($cases) || !array_is_list($cases) || $cases === []) {
-            throw new RuntimeException("Invalid enum member list for $mime");
-        }
-        foreach ($cases as $case) {
-            if (!is_array($case) || array_diff(array_keys($case), ['name', 'order', 'aliasOf']) !== []
-                || (array_key_exists('aliasOf', $case) && !is_string($case['aliasOf']))) {
-                throw new RuntimeException("Invalid enum member for $mime");
-            }
-            $name = $case['name'] ?? null;
-            $order = $case['order'] ?? null;
-            if (!is_string($name) || preg_match('/\A[A-Za-z_][A-Za-z0-9_]*\z/D', $name) !== 1 || !is_int($order) || $order < 0 || isset($enums[$enum][$order])) {
-                throw new RuntimeException("Invalid enum case for $mime");
-            }
-            if (strtolower($name) === 'class') {
-                throw new RuntimeException("Reserved enum member name for $mime");
-            }
-            if (!str_starts_with($mime, strtolower($enum) . '/') && !($enum === 'Font' && str_starts_with($mime, 'application/'))) {
-                throw new RuntimeException("MIME type $mime does not belong to enum $enum");
-            }
-            $enums[$enum][$order] = ['name' => $name, 'mime' => $mime, 'aliasOf' => $case['aliasOf'] ?? null];
-        }
-    }
 }
 
 $lines = [];
@@ -119,46 +87,6 @@ final class DefaultMimeMap
     public const array MAPPINGS = [
 PHP;
 $generated['src/Internal/DefaultMimeMap.php'] = $header . "\n" . implode("\n", $lines) . "\n    ];\n}\n";
-
-foreach (['Application', 'Audio', 'Font', 'Image', 'Message', 'Model', 'Multipart', 'Text', 'Video'] as $enum) {
-    $cases = $enums[$enum] ?? throw new RuntimeException("Missing enum $enum from catalog");
-    ksort($cases, SORT_NUMERIC);
-    $names = [];
-    $values = [];
-    $lines = [];
-    foreach ($cases as $case) {
-        $name = $case['name'];
-        $mime = $case['mime'];
-        $alias = $case['aliasOf'];
-        if (isset($names[$name])) {
-            throw new RuntimeException("Duplicate enum member $enum::$name");
-        }
-        if ($alias === null) {
-            if (isset($values[$mime])) {
-                throw new RuntimeException("Duplicate enum value $enum::$name");
-            }
-            $values[$mime] = $name;
-            $lines[] = '    case ' . $name . ' = ' . var_export($mime, true) . ';';
-        } else {
-            if (($values[$mime] ?? null) !== $alias) {
-                throw new RuntimeException("Invalid enum alias $enum::$name");
-            }
-            $lines[] = '    public const ' . $name . ' = self::' . $alias . ';';
-        }
-        $names[$name] = true;
-    }
-
-    $path = 'src/MimeTypes/' . $enum . '.php';
-    $source = file_get_contents($root . '/' . $path);
-    $begin = "    // BEGIN GENERATED MIME CASES\n";
-    $end = "    // END GENERATED MIME CASES\n";
-    $start = strpos($source, $begin);
-    $stop = strpos($source, $end);
-    if ($start === false || $stop === false || $stop <= $start) {
-        throw new RuntimeException("Missing generated section in $path");
-    }
-    $generated[$path] = substr($source, 0, $start) . $begin . implode("\n", $lines) . "\n" . substr($source, $stop);
-}
 
 // Validate the complete catalog and all generated sections before writing any file.
 foreach ($generated as $path => $content) {
