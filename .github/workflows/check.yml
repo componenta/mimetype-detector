@@ -44,7 +44,7 @@ jobs:
       - name: Measure executable-code mutation score (catalog data checked separately)
         if: matrix.php == '8.5'
         timeout-minutes: 20
-        run: vendor/bin/pest --mutate --everything --ignore='Componenta\Detector\Internal\DefaultMimeMap' --parallel --processes=2 --min=90
+        run: vendor/bin/pest --mutate --everything --ignore=src/Internal/DefaultMimeMap.php --parallel --processes=2 --min=90
       - run: composer bench
       - run: composer audit --no-dev
       - name: Verify the current Validation consumer
