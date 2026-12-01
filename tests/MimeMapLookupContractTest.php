@@ -41,7 +41,7 @@ test('registered types without extensions remain distinguishable from absent typ
     Assert::assertSame(['jpg', 'jpeg', 'png'], $map->getAllExtensions());
 });
 
-test('invalid bulk changes leave both mapping directions intact', function (array $invalid): void {
+test('invalid bulk changes leave both mapping directions intact', function (array $invalid, ?string $expectedMessage = null): void {
     $map = (new MimeMap())->setMap(['image/png' => ['png'], 'image/jpeg' => ['jpg']]);
     Assert::assertSame('image/png', $map->getMimeType('png'));
 
@@ -49,7 +49,10 @@ test('invalid bulk changes leave both mapping directions intact', function (arra
         try {
             $map->$operation($invalid);
             Assert::fail('Invalid mapping was accepted.');
-        } catch (\InvalidArgumentException) {
+        } catch (\InvalidArgumentException $exception) {
+            if ($expectedMessage !== null) {
+                Assert::assertSame($expectedMessage, $exception->getMessage());
+            }
             Assert::assertSame(['image/png', 'image/jpeg'], $map->getAllMimeTypes());
             Assert::assertSame(['png', 'jpg'], $map->getAllExtensions());
             Assert::assertSame('image/jpeg', $map->getMimeType('jpg'));
@@ -59,7 +62,10 @@ test('invalid bulk changes leave both mapping directions intact', function (arra
 })->with([
     'non-string media type' => [[0 => ['bin']]],
     'non-list' => [['text/plain' => ['preferred' => 'txt']]],
-    'duplicate normalized type' => [['image/png' => ['png'], 'IMAGE/PNG; charset=utf-8' => ['other']]],
+    'duplicate normalized type' => [
+        ['image/png' => ['png'], 'IMAGE/PNG; charset=utf-8' => ['other']],
+        'Duplicate normalized MIME type.',
+    ],
     'non-string extension' => [['text/plain' => [1]]],
 ]);
 
