@@ -6,7 +6,7 @@ namespace Componenta\Detector\Tests;
 
 use Componenta\Detector\Exception\InvalidMimeTypeException;
 use Componenta\Detector\MimeType;
-use Componenta\Detector\MimeTypes\{Application, Video};
+use Componenta\Detector\MimeTypes\{Application, Audio, Font, Image, Message, Model, Multipart, Text, Video};
 use PHPUnit\Framework\Assert;
 
 test('parses type and quoted parameters', function (): void {
@@ -55,4 +55,32 @@ test('validation and construction agree', function (): void {
         Assert::assertTrue(MimeType::isValid($value), $value);
         Assert::assertInstanceOf(MimeType::class, MimeType::tryCreate($value));
     }
+});
+
+test('converts normalized concrete types and keeps uncatalogued subtypes in their category', function (\BackedEnum $case, string $classify, string $convert): void {
+    $known = new MimeType(strtoupper($case->value) . '; x=1');
+    $custom = new MimeType($known->type . '/x-unregistered-example');
+
+    Assert::assertTrue($known->$classify());
+    Assert::assertSame($case, $known->$convert());
+    Assert::assertTrue($custom->$classify());
+    Assert::assertNull($custom->$convert());
+})->with([
+    [Application::Json, 'isApplication', 'toApplicationEnum'],
+    [Audio::Flac, 'isAudio', 'toAudioEnum'],
+    [Font::Woff2, 'isFont', 'toFontEnum'],
+    [Image::Png, 'isImage', 'toImageEnum'],
+    [Message::Rfc822, 'isMessage', 'toMessageEnum'],
+    [Model::GltfBinary, 'isModel', 'toModelEnum'],
+    [Multipart::FormData, 'isMultipart', 'toMultipartEnum'],
+    [Text::Plain, 'isText', 'toTextEnum'],
+    [Video::Mp4, 'isVideo', 'toVideoEnum'],
+]);
+
+test('recognizes a registered legacy font without changing its top-level type', function (): void {
+    $mime = new MimeType('APPLICATION/VND.MS-OPENTYPE');
+
+    Assert::assertTrue($mime->isFont());
+    Assert::assertTrue($mime->isApplication());
+    Assert::assertSame(Font::VndMsOpentype, $mime->toFontEnum());
 });

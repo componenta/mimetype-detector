@@ -129,3 +129,35 @@ test('preserves all registered extension associations for shared multimedia and 
     Assert::assertSame(['model/x3d-vrml', 'model/x3d+vrml'], $map->getMimeTypes('x3dv'));
     Assert::assertSame(['model/x3d+fastinfoset', 'model/x3d+binary'], $map->getMimeTypes('x3db'));
 });
+
+test('scopes a normalized category and checks membership without confusing an empty entry with absence', function (): void {
+    $map = (new MimeMap())->setMap([
+        'image/jpeg' => ['jpg', 'jpeg'],
+        'image/x-custom' => [],
+        'text/plain' => ['txt'],
+    ]);
+
+    Assert::assertSame(['image/jpeg' => ['jpg', 'jpeg'], 'image/x-custom' => []], $map->getMimeTypesByCategory(" IMAGE\t"));
+    Assert::assertTrue($map->hasMimeType('IMAGE/X-CUSTOM; x=1'));
+    Assert::assertNull($map->getExtension('image/x-custom'));
+    Assert::assertFalse($map->hasMimeType('image/*'));
+    Assert::assertTrue($map->isValidExtension('IMAGE/JPEG; x=1', '.JPG'));
+    Assert::assertFalse($map->isValidExtension('image/jpeg', '.txt'));
+    Assert::assertFalse($map->isValidExtension('image/jpeg', '../jpg'));
+});
+
+test('rejects duplicate normalized MIME keys without changing a warmed reverse index', function (string $configure): void {
+    $map = (new MimeMap())->setMap(['image/jpeg' => ['jpg']]);
+    Assert::assertSame('image/jpeg', $map->getMimeType('jpg'));
+
+    try {
+        $map->$configure(['image/png' => ['png'], 'IMAGE/PNG; foo=bar' => ['other']]);
+        Assert::fail('Expected duplicate normalized MIME type.');
+    } catch (\InvalidArgumentException $error) {
+        Assert::assertSame('Duplicate normalized MIME type.', $error->getMessage());
+    }
+
+    Assert::assertSame(['image/jpeg'], $map->getAllMimeTypes());
+    Assert::assertSame('image/jpeg', $map->getMimeType('jpg'));
+    Assert::assertNull($map->getMimeType('png'));
+})->with(['setMap', 'extend']);

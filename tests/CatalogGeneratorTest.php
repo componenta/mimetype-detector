@@ -6,7 +6,7 @@ namespace Componenta\Detector\Tests;
 
 use PHPUnit\Framework\Assert;
 
-test('catalog generation rejects invalid records without changing generated sources', function (): void {
+test('catalog generation rejects invalid records without changing generated sources', function (string $lineEnding): void {
     $root = dirname(__DIR__);
     $tmp = sys_get_temp_dir() . '/mime-catalog-' . bin2hex(random_bytes(8));
     $paths = [
@@ -43,7 +43,11 @@ test('catalog generation rejects invalid records without changing generated sour
             if (!is_dir($directory)) {
                 mkdir($directory, 0700, true);
             }
-            Assert::assertTrue(copy($root . '/' . $path, $tmp . '/' . $path));
+            $content = file_get_contents($root . '/' . $path);
+            Assert::assertIsString($content);
+            $content = str_replace("\r\n", "\n", $content);
+            $content = str_replace("\n", $lineEnding, $content);
+            Assert::assertSame(strlen($content), file_put_contents($tmp . '/' . $path, $content));
         }
         mkdir($tmp . '/resources', 0700, true);
         $catalog = json_decode(file_get_contents($root . '/resources/mime-catalog.json'), true, flags: JSON_THROW_ON_ERROR);
@@ -98,4 +102,4 @@ test('catalog generation rejects invalid records without changing generated sour
             rmdir($tmp);
         }
     }
-});
+})->with(['LF' => "\n", 'CRLF' => "\r\n"]);
