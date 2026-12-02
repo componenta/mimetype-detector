@@ -28,7 +28,11 @@ interface MimeMapInterface extends ExtensionResolverInterface
     /** @return list<string> Registered concrete media type names in map order. */
     public function getAllMimeTypes(): array;
 
-    /** @return list<string> Unique extensions in first-registration order, including numeric extensions as strings. */
+    /**
+     * Lists each extension at its first occurrence in the current media type map and its extension lists.
+     *
+     * @return list<string> Unique extensions, including numeric extensions as strings.
+     */
     public function getAllExtensions(): array;
 
     /** @return array<string, list<string>> Mappings with the given top-level category. */
