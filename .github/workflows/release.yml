@@ -25,13 +25,6 @@ jobs:
           coverage: none
           tools: composer:v2
       - run: composer validate --strict
-      - name: Resolve reader dependencies from published GitHub tags
-        if: startsWith(github.ref, 'refs/heads/audit/verified-')
-        run: |
-          composer config repositories.mime-type vcs https://github.com/componenta/mime-type
-          composer config repositories.resource-stream-reader vcs https://github.com/componenta/resource-stream-reader
-          composer config repositories.file-reader vcs https://github.com/componenta/file-reader
-          composer config repositories.stream-reader vcs https://github.com/componenta/stream-reader
       - run: composer install --no-interaction --prefer-dist
       - run: composer check
       - name: Upload the verified dependency lock
