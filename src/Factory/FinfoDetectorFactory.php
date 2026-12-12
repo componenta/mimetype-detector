@@ -21,10 +21,7 @@ final readonly class FinfoDetectorFactory
     public function __invoke(ContainerValue $container): FinfoDetector
     {
         try {
-            $resolver = $container->get(
-                ExtensionResolverInterface::class,
-                ExtensionResolverInterface::class,
-            );
+            $resolver = $container->service(ExtensionResolverInterface::class);
         } catch (InvalidContainerValueException $error) {
             throw new DetectorConfigurationException(
                 'The configured extension resolver must implement ExtensionResolverInterface.',
