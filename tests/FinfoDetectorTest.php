@@ -449,8 +449,16 @@ test('file detection accepts a symlink to a regular file without modifying its c
     $link = $path . '.link';
     try {
         file_put_contents($path, 'plain text');
-        if (!@symlink($path, $link)) {
-            $this->markTestSkipped('Cannot create symbolic link.');
+        if (PHP_OS_FAMILY === 'Windows') {
+            // Windows can expose symlink() without permission to create links.
+            set_error_handler(fn (int $severity, string $message) => $this->markTestSkipped($message), E_WARNING);
+        }
+        try {
+            Assert::assertTrue(symlink($path, $link));
+        } finally {
+            if (PHP_OS_FAMILY === 'Windows') {
+                restore_error_handler();
+            }
         }
         Assert::assertSame('text/plain', (new FinfoDetector())->detectFileMimeType($link)?->value);
         Assert::assertSame('plain text', file_get_contents($path));

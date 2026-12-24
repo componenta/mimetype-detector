@@ -1,3 +1,4 @@
 parameters:
-    stubFiles:
-        - tools/phpstan/ContainerValue.stub
+    level: max
+    paths:
+        - src

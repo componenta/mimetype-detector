@@ -32,7 +32,7 @@ test('provider registers factory and all aliases', function (): void {
     $container = $this->createMock(ContainerInterface::class);
     $container->expects(TestCase::once())->method('get')->with(ExtensionResolverInterface::class)->willReturn($map);
     $context = new ContainerValue($container, new Config([], new Environment([])));
-    $detector = $factory($context, []);
+    $detector = $factory($context);
     Assert::assertInstanceOf(DetectorInterface::class, $detector);
     Assert::assertSame('custom', $detector->detectExtension('plain text')?->value);
 });

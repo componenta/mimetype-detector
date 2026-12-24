@@ -13,7 +13,7 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     env:
-      COMPOSER_ROOT_VERSION: 3.0.0
+      COMPOSER_ROOT_VERSION: 3.1.0
     strategy:
       fail-fast: false
       matrix:
@@ -46,10 +46,10 @@ jobs:
       - name: Verify the current Validation consumer
         if: matrix.php == '8.5'
         run: |
-          composer require --dev --no-interaction --prefer-dist --with-all-dependencies 'componenta/validation:^4.0' 'componenta/image-metadata:^1.0'
+          composer require --dev --no-interaction --prefer-dist --with-all-dependencies 'componenta/validation:^4.1' 'componenta/image-metadata:^1.0.1'
           php tests/integration/validation-consumer.php vendor/autoload.php
       - name: Verify Config 4 and DI 6 integration with actual package constraints
         if: matrix.php == '8.5'
         run: |
-          composer require --dev --no-interaction --prefer-dist --with-all-dependencies 'componenta/di:^6.0'
+          composer require --dev --no-interaction --prefer-dist --with-all-dependencies 'componenta/di:^6.1'
           php tests/integration/config-consumer.php vendor/autoload.php

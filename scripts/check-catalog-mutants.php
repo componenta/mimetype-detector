@@ -44,7 +44,7 @@ if ($baseline !== 0) {
 
 $cases = [
     'remove a MIME type' => [
-        "        'image/avif' => ['avif'],\n",
+        "        'image/avif' => ['avif'],",
         '',
     ],
     'remove a nonpreferred extension' => [
