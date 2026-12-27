@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace Componenta\Detector;
 
+use function preg_match;
+use function str_starts_with;
+use function strtolower;
+use function substr;
+
 final readonly class Ext implements \Stringable
 {
     public string $value;

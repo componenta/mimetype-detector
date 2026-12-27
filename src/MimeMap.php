@@ -7,6 +7,11 @@ namespace Componenta\Detector;
 use Componenta\Mime\MimeType;
 use Componenta\Mime\Exception\InvalidMimeTypeException;
 
+use function in_array;
+use function str_starts_with;
+use function strtolower;
+use function trim;
+
 final class MimeMap implements MimeMapInterface
 {
     /** @var array<string, list<string>> */

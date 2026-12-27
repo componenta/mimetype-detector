@@ -14,6 +14,7 @@ test('normalizes and compares extensions', function (): void {
     Assert::assertSame('.jpg', $extension->withDot());
     Assert::assertTrue($extension->equals('jpg', '.jpeg'));
     Assert::assertFalse($extension->equals('jpeg'));
+    Assert::assertTrue($extension->equals(new Ext('jpg')));
     Assert::assertSame('tar.gz', (new Ext('.TAR.GZ'))->value);
     Assert::assertSame('264', (new Ext('264'))->value);
 });

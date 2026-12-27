@@ -15,6 +15,9 @@ use Componenta\Detector\Internal\StreamReader;
 use finfo;
 use Psr\Http\Message\StreamInterface;
 
+use function in_array;
+use function substr;
+
 final readonly class FinfoDetector implements DetectorInterface
 {
     private finfo $finfo;
