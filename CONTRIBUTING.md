@@ -1,5 +1,13 @@
 # Development
 
+## Release verification
+
+[Release](.github/workflows/release.yml) runs Composer validation, installation and the package's `composer check` on PHP 8.4 and 8.5 with coverage disabled. The publish job depends on that verification matrix. The package script checks the generated catalog, tests and static analysis.
+
+[Check](.github/workflows/check.yml) runs separately. It measures line coverage on both PHP versions, checks catalog mutations and measures executable-code mutations on PHP 8.5. It also runs benchmarks and consumer checks. Publishing does not wait for this workflow. When reporting test quality for a release, record the Check result for the same commit separately from the Release result.
+
+## Local checks
+
 Run `composer install`, `composer check`, and `composer bench` on PHP 8.4, 8.5 and 8.6. Pest covers behavior. PHPStan analyzes the production source at its maximum level. The editable MIME catalog is `resources/mime-catalog.json`. Run `composer catalog-generate` and `composer catalog-check` to regenerate and verify the generated PHP files.
 
 To test the Config 4 / DI 6 integration with this package installed in a consumer, run `php tests/integration/config-consumer.php /path/to/consumer/vendor/autoload.php`.
